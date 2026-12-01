@@ -184,6 +184,6 @@ export const createQuaternionTransition = (target: Accessor<quat>) =>
       target,
       k * Math.max(0.5, angle) * time,
     );
-    if (angle < epsilon) current = target;
+    if (angle < 1e-6) current = target;
     return current;
   })(() => quat.clone(resolve(target)));
