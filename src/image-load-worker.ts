@@ -1,15 +1,18 @@
 export type Data = ["load" | "cancel", string];
 
+const controllers = new Map<string, AbortController>();
+
 addEventListener("message", async event => {
   const [action, url] = event.data as Data;
-  if (action !== "load") return;
+  if (action === "cancel") {
+    controllers.get(url)?.abort();
+    controllers.delete(url);
+    return;
+  }
+
   const abortController = new AbortController();
   const { signal } = abortController;
-  const handler = (event: MessageEvent) => {
-    const [action, thisUrl] = event.data as Data;
-    if (action === "cancel" && thisUrl === url) abortController.abort();
-  };
-  addEventListener("message", handler);
+  controllers.set(url, abortController);
   try {
     const response = await fetch(url, { mode: "cors", signal });
     if (!response.ok) {
@@ -34,6 +37,6 @@ addEventListener("message", async event => {
     }
     throw error;
   } finally {
-    removeEventListener("message", handler);
+    if (controllers.get(url) === abortController) controllers.delete(url);
   }
 });

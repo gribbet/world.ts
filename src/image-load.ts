@@ -28,8 +28,9 @@ export const createImageLoad = ({
 
   let canceled = false;
   const cancel = () => {
-    if (loaded) return;
+    if (loaded || canceled) return;
     canceled = true;
+    worker.removeEventListener("message", handler);
     worker.postMessage(["cancel", url]);
   };
 
