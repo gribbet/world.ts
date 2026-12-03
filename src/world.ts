@@ -76,7 +76,11 @@ export const createWorld = (
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   };
 
+  const isCollapsed = ([width = 0, height = 0]: vec2) =>
+    width <= 1 || height <= 1;
+
   const render = () => {
+    if (isCollapsed(screen)) return;
     const viewport = createViewport(resolve(view), screen);
     clear(screen);
 
@@ -84,6 +88,7 @@ export const createWorld = (
   };
 
   const depth = (layer?: Layer) => {
+    if (isCollapsed(screen)) return;
     const viewport = createViewport(resolve(view), screen);
     clear(screen);
     (layer ? [layer] : flattenLayers(resolve(layers))).forEach((_, i) =>
