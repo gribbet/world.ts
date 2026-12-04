@@ -20,22 +20,25 @@ const limit = Math.atan(Math.sinh(Math.PI));
 export const mercator = (
   [lng = 0, lat = 0, alt = 0]: vec3,
   out = vec3.create(),
-) =>
-  vec3.set(
+) => {
+  const clamped = clamp(radians(lat), -limit, limit);
+  return vec3.set(
     out,
     lng / 360 + 0.5,
-    -Math.asinh(Math.tan(clamp(radians(lat), -limit, limit))) / (2 * Math.PI) +
-      0.5,
-    alt / circumference,
+    -Math.asinh(Math.tan(clamped)) / (2 * Math.PI) + 0.5,
+    alt / (circumference * Math.cos(clamped)),
   );
+};
 
-export const geodetic = ([x = 0, y = 0, z = 0]: vec3, out = vec3.create()) =>
-  vec3.set(
+export const geodetic = ([x = 0, y = 0, z = 0]: vec3, out = vec3.create()) => {
+  const lat = Math.atan(Math.sinh(-(y - 0.5) * (2 * Math.PI)));
+  return vec3.set(
     out,
     (x - 0.5) * 360,
-    degrees(Math.atan(Math.sinh(-(y - 0.5) * (2 * Math.PI)))),
-    z * circumference,
+    degrees(lat),
+    z * circumference * Math.cos(lat),
   );
+};
 
 export const tileToMercator = (
   [x = 0, y = 0, z = 0]: vec3,

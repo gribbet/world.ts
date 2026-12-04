@@ -28,10 +28,12 @@ vec2 downsample(int downsample) {
 
 void main(void) {
     vec4 e = texture(terrain, downsample(downsample_terrain));
-    float t = (((256.f * 256.f * 255.f * e.r) + (256.f * 255.f * e.g) + (255.f * e.b)) / 10.f - 10000.f) / CIRCUMFERENCE;
-
     int k = int(pow(2.f, float(xyz.z)));
-    ivec3 q = ivec3(uvw * float(ONE / k)) + ivec3(xyz.xy * (ONE / k), int(t * float(ONE)));
+    ivec2 xy = ivec2(uvw.xy * float(ONE / k)) + xyz.xy * (ONE / k);
+    float latitude = atan(sinh(-(float(xy.y) * INV_ONE - 0.5f) * (2.f * radians(180.f))));
+    float t = (((256.f * 256.f * 255.f * e.r) + (256.f * 255.f * e.g) + (255.f * e.b)) / 10.f - 10000.f) / (CIRCUMFERENCE * cos(latitude));
+
+    ivec3 q = ivec3(xy, int(uvw.z * float(ONE / k)) + int(t * float(ONE)));
     gl_Position = projection * model_view * vec4(vec3(q - camera) * INV_ONE, 1.f);
 
     uv = downsample(downsample_imagery);
