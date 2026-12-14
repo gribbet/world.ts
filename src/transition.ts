@@ -176,14 +176,12 @@ export const createOrientationTransition = (target: Accessor<vec3>) => {
 
 export const createQuaternionTransition = (target: Accessor<quat>) =>
   createTransition<quat>(({ time, current, target }) => {
-    let angle = quat.getAngle(current, target);
-    if (isNaN(angle)) angle = 0;
-    current = quat.slerp(
+    if (Math.abs(quat.dot(current, target)) > 1 - 1e-12) return target;
+    const next = quat.slerp(
       quat.create(),
       current,
       target,
-      k * Math.max(0.5, angle) * time,
+      1 - Math.exp(-k * time),
     );
-    if (angle < 1e-6) current = target;
-    return current;
-  })(() => quat.clone(resolve(target)));
+    return quat.normalize(next, next);
+  })(() => quat.normalize(quat.create(), resolve(target)));
